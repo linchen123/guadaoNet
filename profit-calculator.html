@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="挂刀计算器">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f5f5f5">
+<title>挂刀利润计算器</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%234f46e5' rx='22' width='100' height='100'/><text x='50' y='68' text-anchor='middle' font-size='50'>🔪</text></svg>">
+<style>
+  :root {
+    --bg: #f5f5f5;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --sub: #888;
+    --accent: #4f46e5;
+    --accent-light: #eef2ff;
+    --danger: #ef4444;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --border: #e5e7eb;
+    --input-bg: #f9fafb;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 16px;
+    padding-bottom: calc(24px + var(--safe-bottom));
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container {
+    width: 100%;
+    max-width: 480px;
+  }
+  h1 {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    margin: 12px 0 4px;
+    letter-spacing: -0.3px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: var(--sub);
+    margin-bottom: 18px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 24px 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sub);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+  }
+  .input-group {
+    margin-bottom: 14px;
+  }
+  .input-group label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .input-group label .hint {
+    font-size: 11px;
+    color: var(--sub);
+    font-weight: 400;
+  }
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .input-row input {
+    flex: 1;
+    height: 44px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 0 12px;
+    font-size: 16px;
+    background: var(--input-bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+  .input-row input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-light);
+  }
+  .input-row .unit {
+    font-size: 14px;
+    color: var(--sub);
+    font-weight: 500;
+    min-width: 22px;
+    text-align: center;
+  }
+
+  .info-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    background: #fffbeb;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    color: #92400e;
+    line-height: 1.4;
+  }
+  .info-row .icon { font-size: 15px; flex-shrink: 0; }
+  .info-row strong { color: #78350f; }
+
+  .rate-hero {
+    text-align: center;
+    padding: 20px 16px;
+    margin-bottom: 16px;
+    border-radius: 14px;
+    transition: background 0.3s;
+  }
+  .rate-hero.profit {
+    background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+    border: 1.5px solid #6ee7b7;
+  }
+  .rate-hero.loss {
+    background: linear-gradient(135deg, #fef2f2, #fee2e2);
+    border: 1.5px solid #fca5a5;
+  }
+  .rate-hero.neutral {
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border: 1.5px solid #cbd5e1;
+  }
+  .rate-hero .rate-label {
+    font-size: 12px;
+    color: var(--sub);
+    margin-bottom: 4px;
+  }
+  .rate-hero .rate-value {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .rate-hero.profit .rate-value { color: #059669; }
+  .rate-hero.loss .rate-value { color: #dc2626; }
+  .rate-hero.neutral .rate-value { color: #64748b; }
+  .rate-hero .rate-sub {
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .rate-hero.profit .rate-sub { color: #059669; }
+  .rate-hero.loss .rate-sub { color: #dc2626; }
+  .rate-hero.neutral .rate-sub { color: #64748b; }
+
+  .result-area {
+    border-top: 1px dashed var(--border);
+    padding-top: 16px;
+  }
+  .result-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+  }
+  .result-row .label {
+    font-size: 13px;
+    color: var(--sub);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .result-row .value {
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+  }
+  .result-row .value.profit { color: var(--success); }
+  .result-row .value.loss { color: var(--danger); }
+  .result-row .value.neutral { color: var(--text); }
+
+  .ratio-card {
+    margin-top: 12px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    text-align: center;
+    transition: background 0.3s;
+  }
+  .ratio-card.gain {
+    background: linear-gradient(135deg, #fefce8, #fef9c3);
+    border: 1.5px solid #fde047;
+  }
+  .ratio-card.lose {
+    background: linear-gradient(135deg, #fef2f2, #fee2e2);
+    border: 1.5px solid #fca5a5;
+  }
+  .ratio-card.even {
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border: 1.5px solid #cbd5e1;
+  }
+  .ratio-card .ratio-label {
+    font-size: 11px;
+    color: var(--sub);
+    margin-bottom: 3px;
+  }
+  .ratio-card .ratio-value {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .ratio-card.gain .ratio-value { color: #a16207; }
+  .ratio-card.lose .ratio-value { color: #dc2626; }
+  .ratio-card.even .ratio-value { color: #64748b; }
+  .ratio-card .ratio-desc {
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .ratio-card.gain .ratio-desc { color: #854d0e; }
+  .ratio-card.lose .ratio-desc { color: #b91c1c; }
+  .ratio-card.even .ratio-desc { color: #64748b; }
+
+  .break-even {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: var(--accent-light);
+    border-radius: 10px;
+    font-size: 12px;
+    color: #3730a3;
+    line-height: 1.5;
+  }
+  .break-even strong { color: #312e81; }
+
+  .formula {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border-radius: 8px;
+    font-size: 11px;
+    color: var(--sub);
+    line-height: 1.8;
+    font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 11px;
+    color: #ccc;
+    padding-bottom: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🔪 挂刀利润计算器</h1>
+  <p class="subtitle">计算扣除平台手续费后的真实盈利</p>
+
+  <div class="card">
+    <div class="section-title">📥 输入数据</div>
+
+    <div class="input-group">
+      <label>购入成本 <span class="hint">单价</span></label>
+      <div class="input-row">
+        <input type="number" id="cost" placeholder="例如 5" step="0.01" min="0" inputmode="decimal">
+        <span class="unit">¥</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label>卖出价格 <span class="hint">单价</span></label>
+      <div class="input-row">
+        <input type="number" id="sell" placeholder="例如 10" step="0.01" min="0" inputmode="decimal">
+        <span class="unit">¥</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label>购买数量 <span class="hint">批量买入件数</span></label>
+      <div class="input-row">
+        <input type="number" id="quantity" value="1" placeholder="例如 20" step="1" min="1" inputmode="numeric">
+        <span class="unit">件</span>
+      </div>
+    </div>
+
+    <div class="info-row">
+      <span class="icon">ℹ️</span>
+      <span>卖出平台手续费率：<strong>15%</strong>（可调整）</span>
+    </div>
+
+    <div class="input-group" style="margin-top: -2px;">
+      <label>手续费率</label>
+      <div class="input-row">
+        <input type="number" id="feeRate" value="15" step="0.1" min="0" max="100" inputmode="decimal">
+        <span class="unit">%</span>
+      </div>
+    </div>
+
+    <!-- 利润率大卡片 -->
+    <div class="rate-hero neutral" id="rateHero" style="display:none;">
+      <div class="rate-label">📈 利润率</div>
+      <div class="rate-value" id="rateHeroValue">—</div>
+      <div class="rate-sub" id="rateHeroSub"></div>
+    </div>
+
+    <div class="result-area">
+      <div class="result-row">
+        <span class="label">📌 总成本（<span id="displayQty">1</span>件）</span>
+        <span class="value neutral" id="displayCost">—</span>
+      </div>
+      <div class="result-row">
+        <span class="label">📌 卖出总额</span>
+        <span class="value neutral" id="displaySell">—</span>
+      </div>
+      <div class="result-row">
+        <span class="label">📉 平台手续费</span>
+        <span class="value loss" id="displayFee" style="color:var(--danger)">—</span>
+      </div>
+      <div class="result-row">
+        <span class="label">💰 实际到手</span>
+        <span class="value neutral" id="displayActual">—</span>
+      </div>
+      <div class="result-row" style="border-top:1px solid var(--border); margin-top:4px; padding-top:10px;">
+        <span class="label" style="font-weight:600; color:var(--text);">📊 净利润</span>
+        <span class="value neutral" id="displayProfit">—</span>
+      </div>
+    </div>
+
+    <div class="ratio-card even" id="ratioCard" style="display:none;">
+      <div class="ratio-label">🔗 挂刀比例</div>
+      <div class="ratio-value" id="ratioValue">—</div>
+      <div class="ratio-desc" id="ratioDesc"></div>
+    </div>
+
+    <div class="break-even" id="breakEven" style="display:none;">
+      ⚖️ <strong>盈亏平衡点</strong>：售价需 ≥ <strong id="bePrice">—</strong> 才不亏本
+    </div>
+
+    <div class="formula">
+      <div>实际到手 = 售价 × 数量 × (1 − 手续费率)</div>
+      <div>利润 = 实际到手 − 成本 × 数量</div>
+      <div>利润率 = 利润 ÷ (成本 × 数量) × 100%</div>
+      <div>挂刀比例 = 实际到手 ÷ (成本 × 数量)</div>
+    </div>
+  </div>
+
+  <div class="footer">挂刀有风险，入市需谨慎</div>
+</div>
+
+<script>
+  const $cost = document.getElementById('cost');
+  const $sell = document.getElementById('sell');
+  const $quantity = document.getElementById('quantity');
+  const $feeRate = document.getElementById('feeRate');
+  const $displayQty = document.getElementById('displayQty');
+  const $displayCost = document.getElementById('displayCost');
+  const $displaySell = document.getElementById('displaySell');
+  const $displayFee = document.getElementById('displayFee');
+  const $displayActual = document.getElementById('displayActual');
+  const $displayProfit = document.getElementById('displayProfit');
+  const $rateHero = document.getElementById('rateHero');
+  const $rateHeroValue = document.getElementById('rateHeroValue');
+  const $rateHeroSub = document.getElementById('rateHeroSub');
+  const $breakEven = document.getElementById('breakEven');
+  const $bePrice = document.getElementById('bePrice');
+  const $ratioCard = document.getElementById('ratioCard');
+  const $ratioValue = document.getElementById('ratioValue');
+  const $ratioDesc = document.getElementById('ratioDesc');
+
+  function fmt(n) {
+    return n.toFixed(2);
+  }
+
+  function update() {
+    const cost = parseFloat($cost.value);
+    const sell = parseFloat($sell.value);
+    const quantity = parseInt($quantity.value) || 1;
+    const feeRate = parseFloat($feeRate.value) || 15;
+
+    $displayQty.textContent = quantity;
+
+    if (isNaN(cost) || isNaN(sell) || cost < 0 || sell < 0 || quantity < 1) {
+      $displayCost.textContent = '—';
+      $displaySell.textContent = '—';
+      $displayFee.textContent = '—';
+      $displayActual.textContent = '—';
+      $displayProfit.textContent = '—';
+      $rateHero.style.display = 'none';
+      $breakEven.style.display = 'none';
+      $ratioCard.style.display = 'none';
+      return;
+    }
+
+    const totalCost = cost * quantity;
+    const totalSell = sell * quantity;
+    const fee = totalSell * (feeRate / 100);
+    const actual = totalSell - fee;
+    const profit = actual - totalCost;
+    const rate = totalCost > 0 ? (profit / totalCost) * 100 : 0;
+
+    $displayCost.textContent = '¥' + fmt(totalCost);
+    $displaySell.textContent = '¥' + fmt(totalSell);
+    $displayFee.textContent = '−¥' + fmt(fee);
+    $displayActual.textContent = '¥' + fmt(actual);
+
+    if (profit > 0) {
+      $displayProfit.textContent = '+¥' + fmt(profit);
+      $displayProfit.className = 'value profit';
+    } else if (profit < 0) {
+      $displayProfit.textContent = '−¥' + fmt(Math.abs(profit));
+      $displayProfit.className = 'value loss';
+    } else {
+      $displayProfit.textContent = '¥0.00';
+      $displayProfit.className = 'value neutral';
+    }
+
+    // 利润率大卡片
+    $rateHero.style.display = 'block';
+    if (totalCost <= 0) {
+      $rateHero.className = 'rate-hero neutral';
+      $rateHeroValue.textContent = '—';
+      $rateHeroSub.textContent = '请先输入购入成本';
+    } else {
+      if (rate > 0) {
+        $rateHero.className = 'rate-hero profit';
+        $rateHeroValue.textContent = '+' + rate.toFixed(2) + '%';
+        $rateHeroSub.textContent = quantity > 1
+          ? quantity + '件共赚 ¥' + fmt(profit) + ' · 单件赚 ¥' + fmt(profit / quantity)
+          : '净赚 ¥' + fmt(profit);
+      } else if (rate < 0) {
+        $rateHero.className = 'rate-hero loss';
+        $rateHeroValue.textContent = rate.toFixed(2) + '%';
+        $rateHeroSub.textContent = quantity > 1
+          ? quantity + '件共亏 ¥' + fmt(Math.abs(profit)) + ' · 单件亏 ¥' + fmt(Math.abs(profit / quantity))
+          : '亏损 ¥' + fmt(Math.abs(profit));
+      } else {
+        $rateHero.className = 'rate-hero neutral';
+        $rateHeroValue.textContent = '0.00%';
+        $rateHeroSub.textContent = '刚好保本';
+      }
+    }
+
+    // 盈亏平衡点
+    if (cost > 0) {
+      const be = cost / (1 - feeRate / 100);
+      $bePrice.textContent = '¥' + fmt(be);
+      $breakEven.style.display = 'block';
+    } else {
+      $breakEven.style.display = 'none';
+    }
+
+    // 挂刀比例
+    $ratioCard.style.display = 'block';
+    const ratio = totalCost > 0 ? actual / totalCost : 0;
+    if (ratio > 1) {
+      $ratioCard.className = 'ratio-card gain';
+      $ratioValue.textContent = '1 : ' + ratio.toFixed(2);
+      $ratioDesc.textContent = '投入 ¥1 → 到手 ¥' + ratio.toFixed(2);
+    } else if (ratio < 1) {
+      $ratioCard.className = 'ratio-card lose';
+      $ratioValue.textContent = '1 : ' + ratio.toFixed(2);
+      $ratioDesc.textContent = '投入 ¥1 → 仅剩 ¥' + ratio.toFixed(2) + '，亏损';
+    } else {
+      $ratioCard.className = 'ratio-card even';
+      $ratioValue.textContent = '1 : 1.00';
+      $ratioDesc.textContent = '投入 ¥1 → 到手 ¥1，刚好保本';
+    }
+  }
+
+  [$cost, $sell, $quantity, $feeRate].forEach(el => el.addEventListener('input', update));
+
+  // PWA 注册
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>
